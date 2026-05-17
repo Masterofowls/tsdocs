@@ -1,0 +1,90 @@
+---
+title: Interfaces and Type Aliases
+description: Object contracts, extensions, intersections, and union aliases.
+---
+
+Both `interface` and `type` define shapes. Use whichever is clearer for the case.
+
+## Object shapes with interface
+
+```ts
+interface User {
+  id: string;
+  name: string;
+}
+```
+
+## Optional and readonly properties
+
+```ts
+interface Account {
+  // Immutable primary key
+  readonly id: string;
+  // Optional contact detail
+  email?: string;
+  displayName: string;
+}
+
+const account: Account = {
+  id: 'acc_1',
+  displayName: 'Ada',
+};
+
+// account.id = 'acc_2'; // Error: readonly
+```
+
+## Extending interfaces
+
+```ts
+interface Admin extends User {
+  role: 'admin';
+  permissions: string[];
+}
+```
+
+## Type aliases for unions
+
+```ts
+type AuthState = 'loading' | 'authenticated' | 'unauthenticated';
+```
+
+## Intersections to compose shapes
+
+```ts
+type Session = {
+  sessionId: string;
+  expiresAt: Date;
+};
+
+type AuthenticatedUser = User & { session: Session };
+
+const signedInUser: AuthenticatedUser = {
+  id: 'u_1',
+  name: 'Ada',
+  session: {
+    sessionId: 's_1',
+    expiresAt: new Date(),
+  },
+};
+```
+
+## Interface vs type guideline
+
+- Use `interface` for object contracts you may extend or merge.
+- Use `type` for unions, intersections, mapped types, and utility composition.
+
+## Practical guide
+
+1. Start domain models as `interface` when objects evolve over time.
+2. Use `type` for state unions and composition-heavy patterns.
+3. Add `readonly` for IDs and timestamps to prevent accidental mutation.
+4. Use intersections when combining orthogonal concerns (for example auth +
+  session metadata).
+
+## Common mistakes
+
+- Using `type` aliases for everything and losing interface extension clarity.
+- Forgetting `readonly` on stable identity fields.
+- Modeling optional fields that are actually nullable by design.
+
+See [Global TypeScript Glossary](./00-glossary) for related terms.

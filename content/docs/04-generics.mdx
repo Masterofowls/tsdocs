@@ -1,0 +1,80 @@
+---
+title: Generics
+description: Reusable types with constraints, defaults, and utility builders.
+---
+
+Generics let you write reusable code while preserving type information.
+
+## Generic functions
+
+```ts
+async function fetchData<T>(url: string): Promise<T> {
+  const response = await fetch(url);
+  if (!response.ok) {
+    // Keep runtime errors explicit at IO boundaries
+    throw new Error(`Request failed with ${response.status}`);
+  }
+  // Response parsing is runtime work; type parameter models expected shape
+  return (await response.json()) as T;
+}
+
+type Profile = { id: string; handle: string };
+const profile = await fetchData<Profile>('/api/profile');
+```
+
+## Generic interfaces
+
+```ts
+interface ApiResponse<T> {
+  data: T;
+  error: string | null;
+}
+```
+
+## Generic constraints
+
+```ts
+function getId<T extends { id: string }>(entity: T): string {
+  return entity.id;
+}
+```
+
+## Default generic parameters
+
+```ts
+type Paginated<T = unknown> = {
+  items: T[];
+  nextCursor?: string;
+};
+```
+
+## Generic utility creation
+
+```ts
+function groupBy<T, K extends PropertyKey>(
+  items: T[],
+  getKey: (item: T) => K,
+): Record<K, T[]> {
+  return items.reduce((acc, item) => {
+    const key = getKey(item);
+    const current = acc[key] ?? [];
+    acc[key] = [...current, item];
+    return acc;
+  }, {} as Record<K, T[]>);
+}
+```
+
+## Practical guide
+
+1. Introduce generics only when the same logic works across multiple types.
+2. Add constraints (`extends`) when the function needs specific properties.
+3. Add default generic parameters for ergonomic APIs.
+4. Keep generic names short and meaningful (`T`, `K`, `V`, `TResult`).
+
+## Common mistakes
+
+- Using generics where a concrete type is simpler.
+- Missing constraints and then using unsafe type assertions.
+- Returning `any` from generic helper internals.
+
+See [Global TypeScript Glossary](./00-glossary) for generic terminology.

@@ -1,0 +1,98 @@
+---
+title: Union and Intersection Types
+description: Modeling alternatives and composition with safe narrowing.
+---
+
+Unions model "one of many". Intersections model "all of these".
+
+## Discriminated unions for auth states
+
+```ts
+type AuthState =
+  | { kind: 'loading' }
+  | { kind: 'signed_out'; reason?: string }
+  | { kind: 'signed_in'; userId: string; provider: 'google' | 'github' };
+
+function renderAuth(state: AuthState): string {
+  switch (state.kind) {
+    case 'loading':
+      return 'Loading session...';
+    case 'signed_out':
+      return state.reason ?? 'Please sign in';
+    case 'signed_in':
+      return `Welcome ${state.userId} via ${state.provider}`;
+  }
+}
+```
+
+## String literal unions
+
+```ts
+type Provider = 'google' | 'github' | 'email';
+```
+
+## Intersections for composition
+
+```ts
+type BaseUser = { id: string; name: string };
+type WithAudit = { createdAt: Date; updatedAt: Date };
+
+type PersistedUser = BaseUser & WithAudit;
+```
+
+## Narrowing patterns
+
+```ts
+function describeValue(value: unknown): string {
+  if (typeof value === 'string') {
+    return `string: ${value.toUpperCase()}`;
+  }
+
+  if (typeof value === 'object' && value && 'id' in value) {
+    return 'object with id';
+  }
+
+  if (value instanceof Date) {
+    return value.toISOString();
+  }
+
+  return 'unknown';
+}
+```
+
+Safe narrowing is the key to using `unknown` and unions effectively.
+
+## Extended guide
+
+When choosing between unions and intersections, start from behavior. If a value
+can be one of several mutually exclusive shapes, use a union and add a
+discriminator field. If a value must satisfy multiple contracts at once, use an
+intersection. This distinction becomes important in auth, payments, and API
+state management, where unclear modeling often leads to defensive runtime
+checks everywhere.
+
+A useful pattern is to model lifecycle states as discriminated unions and keep
+each variant minimal. For example, a signed-out state should not carry user
+fields, and a signed-in state should always include required identity fields.
+This structure removes impossible states at compile time and simplifies UI
+rendering logic.
+
+## Common pitfalls
+
+- Creating unions without a discriminator and then relying on brittle checks.
+- Using intersections to "merge" incompatible properties.
+- Returning broad `unknown` values without narrowing before use.
+
+## Implementation checklist
+
+1. Add a discriminator to each union member.
+2. Keep each state variant focused and minimal.
+3. Add exhaustive switch logic for rendering or orchestration.
+4. Add tests for each variant branch.
+
+## Reference notes
+
+As a rule, favor types that communicate intent directly to the next engineer.
+If a state transition is allowed, model it explicitly in the union. If it is
+not allowed, avoid optional fields that accidentally represent impossible
+combinations. The compiler is strongest when your domain model is precise.

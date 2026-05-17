@@ -1,0 +1,80 @@
+---
+title: Generic Test Utilities
+description: Reusable typed helpers, higher-order tests, and table-driven typing.
+---
+
+Generics help you build reusable test harnesses without losing type safety.
+
+## Generic helper for auth clients
+
+```ts
+interface AuthClient {
+  signIn(provider: string): Promise<void>;
+  signOut(): Promise<void>;
+}
+
+async function testAuth<T extends AuthClient>(client: T): Promise<void> {
+  await client.signIn('google');
+  await client.signOut();
+}
+```
+
+## Higher-order test utility
+
+```ts
+function withUser<T>(testBody: (user: { id: string }) => T): T {
+  const user = { id: 'u_1' };
+  return testBody(user);
+}
+```
+
+## Parameterized tests
+
+```ts
+type TestCase = {
+  input: number;
+  expected: number;
+};
+
+const cases: TestCase[] = [
+  { input: 1, expected: 2 },
+  { input: 2, expected: 3 },
+];
+
+it.each<TestCase>(cases)('increments $input', ({ input, expected }) => {
+  expect(input + 1).toBe(expected);
+});
+```
+
+Table-driven tests stay maintainable when every row follows the same typed contract.
+
+## Extended guide
+
+Generic test utilities are ideal when multiple components or clients share the
+same behavioral contract. Instead of duplicating test setup for each
+implementation, define one typed harness that accepts a compatible interface and
+runs standardized assertions.
+
+Higher-order helpers should stay small and explicit. Keep the generic boundary
+at the contract level (`T extends AuthClient`) and avoid over-abstracting test
+logic into unreadable meta-frameworks. Table-driven tests (`it.each`) benefit
+from typed rows so adding cases remains safe and discoverable.
+
+## Common pitfalls
+
+- Designing overly generic helpers that hide test intent.
+- Sharing mutable fixtures between parameterized rows.
+- Forgetting to type table case arrays.
+
+## Implementation checklist
+
+1. Define narrow interfaces for reusable test harnesses.
+2. Keep helper outputs deterministic.
+3. Type parameterized test rows explicitly.
+4. Use generic helpers only where repetition is meaningful.
+
+## Reference notes
+
+Reusable test utilities should make tests shorter and clearer, not more
+abstract. Prefer readable helpers with domain names over generic plumbing that
+hides what is actually being validated.

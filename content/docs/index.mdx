@@ -1,13 +1,61 @@
 ---
-title: Hello World
-description: Your first document
+title: TypeScript Documentation Hub
+description: Complete modern TypeScript and Jest reference with practical examples.
 ---
 
-Welcome to the docs! You can start writing documents in `/content/docs`.
+This documentation set is a full, topic-by-topic guide to modern TypeScript
+with testing patterns for Jest.
 
-## What is Next?
+## Start Here
 
-<Cards>
-  <Card title="Learn more about Next.js" href="https://nextjs.org/docs" />
-  <Card title="Learn more about Fumadocs" href="https://fumadocs.dev" />
-</Cards>
+- [Global TypeScript Glossary](./00-glossary)
+- [Practical Guides](./21-practical-guides)
+- [Troubleshooting Guide](./22-troubleshooting-guide)
+
+## Learning Tracks
+
+### Core TypeScript Topics
+
+1. [Basic Types and Annotations](./01-basic-types-annotations)
+2. [Interfaces and Type Aliases](./02-interfaces-and-type-aliases)
+3. [Union and Intersection Types](./03-union-and-intersection-types)
+4. [Generics](./04-generics)
+5. [Utility Types](./05-utility-types)
+6. [Enums](./06-enums)
+7. [Type Guards and Narrowing](./07-type-guards-and-narrowing)
+8. [Advanced Type Patterns](./08-advanced-patterns)
+9. [TypeScript Module System](./09-module-system)
+10. [Declaration Files and Augmentation](./10-declaration-files)
+11. [Error Handling Types](./11-error-handling-types)
+
+### Jest Testing with TypeScript
+
+12. [Jest Configuration for TypeScript](./12-jest-configuration-for-typescript)
+13. [Mock Types in Jest](./13-mock-types)
+14. [Spy Typing](./14-spy-typing)
+15. [Mocking Modules with Type Safety](./15-mocking-modules)
+16. [Test Helpers and Fixtures](./16-test-helpers-and-fixtures)
+17. [Async Testing Types](./17-async-testing-types)
+18. [Generic Test Utilities](./18-generic-test-utilities)
+19. [Jest Matcher Types](./19-jest-matcher-types)
+20. [Mock Type Patterns for Auth](./20-mock-type-patterns-for-auth)
+
+## How to use this guide
+
+- Start with chapter 1 and progress in order if you are new.
+- Jump directly to chapters 12-20 if you already know core TypeScript and need
+  typed testing patterns.
+- Reuse code snippets as templates for production projects.
+
+## Notes
+
+- Examples favor strict typing and explicit narrowing.
+- Most snippets are framework-agnostic and work in Node.js and Next.js
+  codebases.
+- Keep `tsconfig` in strict mode to get the full benefit of these patterns.
+
+## Recommended Reading Order by Goal
+
+- Build application features: 1 -> 5 -> 7 -> 11.
+- Improve library or SDK typing: 4 -> 8 -> 10.
+- Improve test quality: 12 -> 16 -> 17 -> 20.

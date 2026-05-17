@@ -1,0 +1,112 @@
+---
+title: Type Guards and Narrowing
+description: Runtime checks that produce safer compile-time behavior.
+---
+
+Type guards reduce broad types to specific safe types.
+
+## User-defined type guards
+
+```ts
+type User = {
+  id: string;
+  email: string;
+};
+
+function isUser(obj: unknown): obj is User {
+  return (
+    typeof obj === 'object' &&
+    obj !== null &&
+    'id' in obj &&
+    'email' in obj
+  );
+}
+```
+
+## typeof narrowing
+
+```ts
+function format(input: string | number): string {
+  if (typeof input === 'number') {
+    return input.toFixed(2);
+  }
+  return input.toUpperCase();
+}
+```
+
+## in operator narrowing
+
+```ts
+type Session = { sessionId: string };
+type Guest = { guestId: string };
+
+function getActorId(actor: Session | Guest): string {
+  if ('sessionId' in actor) {
+    return actor.sessionId;
+  }
+  return actor.guestId;
+}
+```
+
+## instanceof narrowing
+
+```ts
+function getErrorMessage(error: unknown): string {
+  if (error instanceof Error) {
+    return error.message;
+  }
+  return 'Unknown error';
+}
+```
+
+## Discriminated union narrowing
+
+```ts
+type AuthEvent =
+  | { type: 'login'; userId: string }
+  | { type: 'logout'; reason?: string };
+
+function handleAuthEvent(event: AuthEvent): string {
+  switch (event.type) {
+    case 'login':
+      return `user ${event.userId} logged in`;
+    case 'logout':
+      return `logged out (${event.reason ?? 'no reason'})`;
+  }
+}
+```
+
+## Extended guide
+
+Narrowing is the bridge between runtime reality and compile-time guarantees.
+Whenever data enters your app from an API, storage, or user input, begin from a
+broad type like `unknown` and narrow in small, explicit steps. This pattern
+prevents unsafe assumptions and makes failures easier to localize.
+
+User-defined type guards should be deterministic and minimal. Check only fields
+that your logic actually needs, and keep complex schema validation separate from
+guard functions. For frequently reused input boundaries, pair guards with a
+validation library and map errors to domain-specific messages.
+
+Discriminated unions often eliminate the need for deep nested conditionals.
+Prefer a single `switch` on a known discriminator rather than multiple ad-hoc
+`if` checks spread across files.
+
+## Common pitfalls
+
+- Accessing properties on union members before narrowing.
+- Writing guards that return true too broadly.
+- Duplicating narrowing logic in many call sites.
+
+## Implementation checklist
+
+1. Start from `unknown` for external data.
+2. Narrow with `typeof`, `in`, `instanceof`, or custom guards.
+3. Use discriminated unions for state machines.
+4. Add tests for both success and failure guard branches.
+
+## Reference notes
+
+Treat narrowing logic like production logic: keep it reviewed, tested, and
+shared through reusable helpers. Reliable guards reduce runtime surprises and
+improve confidence when integrating with third-party APIs or legacy data.

@@ -1,0 +1,76 @@
+---
+title: Jest Matcher Types
+description: Matcher context, generic nuances, and custom matcher augmentation.
+---
+
+Most matcher APIs infer types from the value passed into `expect(...)`.
+
+## expect.any and type context
+
+```ts
+expect({ id: 'u_1' }).toEqual({ id: expect.any(String) });
+```
+
+`expect.any(String)` is runtime matcher syntax. It is not replaced by `expect.any<string>`.
+
+## Custom matcher augmentation
+
+```ts
+declare global {
+  namespace jest {
+    interface Matchers<R> {
+      toHaveSessionId(): R;
+    }
+  }
+}
+
+export {};
+```
+
+## Example matcher implementation typing
+
+```ts
+expect.extend({
+  toHaveSessionId(received: { sessionId?: string }) {
+    const pass = typeof received.sessionId === 'string';
+    return {
+      pass,
+      message: () =>
+        pass ? 'expected no session id' : 'expected a valid session id',
+    };
+  },
+});
+```
+
+Keep matcher input types narrow and explicit for better autocomplete in tests.
+
+## Extended guide
+
+Custom matchers improve readability when domain assertions are repeated across
+test files. Instead of asserting low-level object fields everywhere, define a
+matcher like `toHaveSessionId` or `toBeAuthorizedResponse` and centralize that
+logic. Type augmentation ensures those matchers are discoverable in editors and
+type-checked in every test file.
+
+When writing matcher implementations, keep input types focused on what the
+matcher needs. Overly broad inputs reduce safety and make error messages less
+specific. Strong matcher messages are part of test ergonomics: include expected
+and received summaries where possible.
+
+## Common pitfalls
+
+- Declaring custom matchers without global type augmentation.
+- Writing matcher implementations with `any` inputs.
+- Returning unclear failure messages that slow debugging.
+
+## Implementation checklist
+
+1. Add matcher declaration merging in one shared typing file.
+2. Implement matcher with narrow input contracts.
+3. Register custom matchers in test setup.
+4. Keep matcher error messages action-oriented.
+
+## Reference notes
+
+Custom matchers are part of your testing language. Keep them focused on domain
+intent, and maintain them like public APIs with stable naming and behavior.

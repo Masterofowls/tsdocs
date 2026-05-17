@@ -1,0 +1,52 @@
+---
+title: Troubleshooting Guide
+description: Common TypeScript and Jest problems with practical fixes.
+---
+
+## TypeScript errors
+
+### "Type 'X' is not assignable to type 'Y'"
+
+- Cause: Shape mismatch or overly broad inferred type.
+- Fix: Narrow first, then assign. Consider `satisfies` for object literals.
+
+### "Object is of type 'unknown'"
+
+- Cause: Accessing unsafe data directly.
+- Fix: Use `typeof`, `in`, `instanceof`, or a custom type guard.
+
+### "Property does not exist on type"
+
+- Cause: Union was not narrowed before access.
+- Fix: Use discriminated unions and `switch` on the discriminator.
+
+## Jest + TypeScript errors
+
+### "Cannot find module '@/...'"
+
+- Cause: Jest path aliases do not match tsconfig.
+- Fix: Align `moduleNameMapper` with `paths`. See [Jest Configuration for TypeScript](./12-jest-configuration-for-typescript).
+
+### Mock has wrong call signature
+
+- Cause: Untyped or incorrectly typed mock function.
+- Fix: Use `jest.MockedFunction<typeof fn>` or explicit generic `jest.fn<Signature>()`.
+
+### Spy not restoring
+
+- Cause: Spy state leaks between tests.
+- Fix: Run `jest.restoreAllMocks()` in `afterEach`.
+
+## MDX parsing gotchas in docs
+
+- Avoid raw angle-bracket generics in headings (`## Promise<T>`).
+- Prefer inline code in headings: ``## `Promise<T>` ``.
+- Keep code fences language-tagged (`ts`, `tsx`, `json`, `bash`) for readability.
+
+## Escalation checklist
+
+1. Reproduce with a minimal snippet.
+2. Confirm strict mode and tool versions.
+3. Check glossary term meanings in [Global TypeScript Glossary](./00-glossary).
+4. Apply typed narrowing or utility types first.
+5. Add a test that proves the fix.

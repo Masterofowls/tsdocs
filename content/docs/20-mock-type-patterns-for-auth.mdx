@@ -1,0 +1,97 @@
+---
+title: Mock Type Patterns for Auth
+description: Typed auth client mocks, session factories, and provider response stubs.
+---
+
+Authentication flows usually involve multiple moving parts. Typed mocks keep these interactions reliable.
+
+## Mocking auth client factory
+
+```ts
+import { createAuthClient } from './auth-client';
+
+jest.mock('./auth-client');
+
+const createAuthClientMock =
+  createAuthClient as jest.MockedFunction<typeof createAuthClient>;
+```
+
+## Session and user factories
+
+```ts
+type Session = {
+  sessionId: string;
+  userId: string;
+};
+
+type User = {
+  id: string;
+  email: string;
+};
+
+const createSession = (overrides: Partial<Session> = {}): Session => ({
+  // Deterministic defaults for reproducible tests
+  sessionId: 's_default',
+  userId: 'u_default',
+  ...overrides,
+});
+
+const createUser = (overrides: Partial<User> = {}): User => ({
+  id: 'u_default',
+  email: 'user@example.com',
+  ...overrides,
+});
+```
+
+## Mock provider responses
+
+```ts
+type ProviderResponse =
+  | { provider: 'google'; accessToken: string; profileEmail: string }
+  | { provider: 'github'; accessToken: string; login: string };
+
+const googleResponse: ProviderResponse = {
+  provider: 'google',
+  accessToken: 'tok_google',
+  profileEmail: 'user@example.com',
+};
+```
+
+## Typed auth flow mock implementation
+
+```ts
+type SignInResult = {
+  ok: boolean;
+  session?: Session;
+};
+
+const signInMock = jest.fn<
+  (provider: 'google' | 'github') => Promise<SignInResult>
+>();
+
+signInMock.mockImplementation(async (provider) => {
+  if (provider === 'google') {
+    // Provider-specific session branch
+    return { ok: true, session: createSession({ userId: 'u_google' }) };
+  }
+
+  return { ok: true, session: createSession({ userId: 'u_github' }) };
+});
+```
+
+## Practical guide
+
+1. Mock the client factory first.
+2. Add typed session/user factories with stable defaults.
+3. Add provider-specific response fixtures.
+4. Model success and failure branches explicitly in mock implementations.
+5. Reuse helpers across unit and integration tests.
+
+## Common mistakes
+
+- Returning untyped plain objects from auth mocks.
+- Skipping provider-specific branch coverage.
+- Forgetting to reset auth mocks between test cases.
+
+See [Troubleshooting Guide](./22-troubleshooting-guide) for common mock and
+alias failures.

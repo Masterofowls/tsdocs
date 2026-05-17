@@ -1,0 +1,97 @@
+---
+title: Basic Types and Annotations
+description: Primitive types, arrays, tuples, special types, and assertions.
+---
+
+TypeScript starts with explicit value modeling. You describe what values are allowed, then let the compiler enforce those rules.
+
+## Primitive types
+
+```ts
+// Primitive scalar values
+const username: string = 'ada';
+const retryCount: number = 3;
+const isEnabled: boolean = true;
+
+// Explicit empty values
+const nothingHere: null = null;
+const notAssigned: undefined = undefined;
+```
+
+## Arrays
+
+```ts
+type User = { id: string; email?: string };
+
+// Most common syntax in app code
+const tags: string[] = ['auth', 'ts', 'docs'];
+const usersA: User[] = [{ id: 'u_1' }];
+// Generic form, often used in utility types
+const usersB: Array<User> = [{ id: 'u_2', email: 'a@site.dev' }];
+```
+
+`string[]` and `Array<string>` are equivalent. Pick one style and keep it consistent.
+
+## Tuple types
+
+Tuples model fixed-length, positional data.
+
+```ts
+type HttpResult = [statusCode: number, body: string];
+
+// Position matters: [0] is always statusCode
+const result: HttpResult = [200, 'ok'];
+```
+
+## any, unknown, never, void
+
+```ts
+// Avoid this for production data paths
+let looseValue: any = 42;
+looseValue = 'could be anything';
+
+// Prefer unknown + narrowing
+let externalData: unknown = JSON.parse('{"id":"u_1"}');
+if (typeof externalData === 'object' && externalData !== null) {
+  // safe narrowing before usage
+}
+
+function logMessage(message: string): void {
+  console.log(message);
+}
+
+function fail(message: string): never {
+  throw new Error(message);
+}
+```
+
+Use `unknown` for unsafe inputs, not `any`.
+
+## Type assertions (as)
+
+Assertions tell TypeScript how to treat a value at compile time.
+
+```ts
+const maybeInput = document.getElementById('email') as HTMLInputElement | null;
+
+if (maybeInput) {
+  maybeInput.value = 'hello@example.com';
+}
+```
+
+Use assertions sparingly. Prefer real type narrowing when possible.
+
+## Practical guide
+
+1. Use explicit annotations at API boundaries.
+2. Use inference for local variables when type is obvious.
+3. Prefer `unknown` instead of `any` for external input.
+4. Add tuple labels for readability in fixed-return arrays.
+
+## Common mistakes
+
+- Overusing `any` in request/response models.
+- Using assertions where a guard would be safer.
+- Mixing nullable and optional semantics without intent.
+
+See [Global TypeScript Glossary](./00-glossary) for term definitions.

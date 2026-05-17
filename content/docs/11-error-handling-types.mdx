@@ -1,0 +1,106 @@
+---
+title: Error Handling Types
+description: Typed errors, result objects, catch narrowing, and exhaustive checks.
+---
+
+Strong error typing keeps failures explicit and maintainable.
+
+## Custom error classes
+
+```ts
+class AuthError extends Error {
+  readonly code: 'INVALID_TOKEN' | 'SESSION_EXPIRED';
+
+  constructor(code: AuthError['code'], message: string) {
+    super(message);
+    this.name = 'AuthError';
+    this.code = code;
+  }
+}
+```
+
+## try/catch type narrowing
+
+```ts
+function parseToken(raw: string): string {
+  try {
+    return JSON.parse(raw).token as string;
+  } catch (error: unknown) {
+    if (error instanceof Error) {
+      throw new AuthError('INVALID_TOKEN', error.message);
+    }
+    throw new AuthError('INVALID_TOKEN', 'Unknown parse failure');
+  }
+}
+```
+
+## Result pattern (Ok/Err)
+
+```ts
+type Ok<T> = { ok: true; value: T };
+type Err<E> = { ok: false; error: E };
+type Result<T, E> = Ok<T> | Err<E>;
+
+function safeDivide(a: number, b: number): Result<number, 'DIVIDE_BY_ZERO'> {
+  if (b === 0) {
+    return { ok: false, error: 'DIVIDE_BY_ZERO' };
+  }
+  return { ok: true, value: a / b };
+}
+```
+
+## never for exhaustive checks
+
+```ts
+function assertNever(x: never): never {
+  throw new Error(`Unexpected value: ${String(x)}`);
+}
+
+type AuthStage = 'idle' | 'loading' | 'done';
+
+function toLabel(stage: AuthStage): string {
+  switch (stage) {
+    case 'idle':
+      return 'Idle';
+    case 'loading':
+      return 'Loading';
+    case 'done':
+      return 'Done';
+    default:
+      return assertNever(stage);
+  }
+}
+```
+
+## Extended guide
+
+Typed error models keep failure handling explicit and predictable. Use custom
+error classes when you need stack traces, categories, and contextual metadata.
+Use `Result` unions when you want callers to handle expected business failures
+without throwing. These patterns can coexist: throw for exceptional situations,
+return results for expected control flow.
+
+In `catch` blocks, always start with `unknown`, then narrow. This prevents
+accidental assumptions about thrown values and keeps code resilient when
+libraries throw non-Error objects. For state machines and workflows, add
+exhaustive checks with `never` so future state additions trigger compile-time
+failures until all branches are handled.
+
+## Common pitfalls
+
+- Throwing raw strings or inconsistent error shapes.
+- Catching and rethrowing without preserving useful context.
+- Returning mixed success/error objects without a stable discriminator.
+
+## Implementation checklist
+
+1. Define a project-level error taxonomy.
+2. Choose throw vs `Result` per boundary.
+3. Narrow `unknown` in every `catch` block.
+4. Add exhaustive checks in state-related error flows.
+
+## Reference notes
+
+Error typing is part of API design. Callers should know which failures are
+expected and how to handle them. Stable error contracts improve observability,
+alerting, and user-facing reliability.

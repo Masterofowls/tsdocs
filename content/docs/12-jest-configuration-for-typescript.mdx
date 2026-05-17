@@ -1,0 +1,73 @@
+---
+title: Jest Configuration for TypeScript
+description: ts-jest setup, typed config, globals, and path alias parity.
+---
+
+A stable TypeScript test setup starts with consistent transform and path settings.
+
+## Install core testing dependencies
+
+```bash
+npm install -D jest ts-jest @types/jest
+```
+
+## Typed jest config
+
+```ts
+// jest.config.ts
+import type { Config } from 'jest';
+
+const config: Config = {
+  // ts-jest transforms TypeScript test files
+  preset: 'ts-jest',
+  // Pick node for backend libs or jsdom for browser UI tests
+  testEnvironment: 'node',
+  roots: ['<rootDir>/src'],
+  moduleNameMapper: {
+    // Keep this aligned with tsconfig paths
+    '^@/(.*)$': '<rootDir>/src/$1',
+  },
+};
+
+export default config;
+```
+
+## @jest/globals vs global types
+
+```ts
+import { describe, expect, it } from '@jest/globals';
+```
+
+Using explicit imports works well in strict ESM-style projects and avoids ambient confusion.
+
+## Keep tsconfig paths aligned
+
+If `tsconfig.json` has path aliases, mirror them in `moduleNameMapper`.
+
+```json
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"]
+    }
+  }
+}
+```
+
+## Practical setup checklist
+
+1. Install `jest`, `ts-jest`, and `@types/jest`.
+2. Add a typed `jest.config.ts`.
+3. Align `moduleNameMapper` with `tsconfig` aliases.
+4. Decide between `node` and `jsdom` per test target.
+5. Add one smoke test to confirm path mapping works.
+
+## Common mistakes
+
+- Missing alias mapping in Jest while tsconfig compiles successfully.
+- Mixing CJS and ESM config syntax accidentally.
+- Forgetting to include setup files in config when using custom matchers.
+
+See [Troubleshooting Guide](./22-troubleshooting-guide) for fast failure
+diagnosis.

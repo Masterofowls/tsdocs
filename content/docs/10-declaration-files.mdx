@@ -1,0 +1,92 @@
+---
+title: Declaration Files and Augmentation
+description: .d.ts, ambient declarations, globals, and third-party type extension.
+---
+
+Declaration files describe types for code that may not be authored in TypeScript.
+
+## Basic .d.ts file
+
+```ts
+// auth-client.d.ts
+export interface AuthClient {
+  signIn(provider: 'google' | 'github'): Promise<void>;
+}
+```
+
+## Ambient declarations
+
+```ts
+// global.d.ts
+declare const __BUILD_ID__: string;
+```
+
+Ambient declarations add compile-time knowledge for globals provided at runtime.
+
+## Module augmentation
+
+```ts
+declare module 'better-auth' {
+  interface User {
+    role?: 'admin' | 'member';
+  }
+}
+```
+
+## Global type declarations
+
+```ts
+declare global {
+  interface Window {
+    analytics?: {
+      track: (event: string) => void;
+    };
+  }
+}
+
+export {};
+```
+
+`export {}` marks the file as a module so global augmentation is scoped correctly.
+
+## Extending third-party types safely
+
+- Prefer module augmentation over forking library types.
+- Keep augmentations minimal and version-aware.
+- Add tests or smoke checks where the augmented fields are used.
+
+## Extended guide
+
+Declaration files become essential when your runtime source is JavaScript,
+generated code, or external libraries with incomplete typing. The goal is to
+model only what consumers need while avoiding over-specification that breaks on
+upgrades. Keep declarations close to integration boundaries and document why a
+custom declaration exists.
+
+Use module augmentation for incremental extension of third-party packages,
+especially for auth/session enrichment patterns. Global declarations should be
+treated carefully, because they affect the entire project type space.
+
+When a declaration file grows large, split it by domain to reduce cognitive
+load and isolate ownership. Add quick compile checks in CI to catch breakages
+when dependencies change.
+
+## Common pitfalls
+
+- Declaring broad `any` fields that erase safety benefits.
+- Putting project-specific globals into package-level declarations.
+- Forgetting `export {}` in files that use `declare global`.
+
+## Implementation checklist
+
+1. Start with minimal declaration coverage.
+2. Keep augmentations scoped and documented.
+3. Revalidate declarations after library upgrades.
+4. Add test or typecheck fixtures for augmented fields.
+
+## Reference notes
+
+Good declaration files are intentionally boring: small, accurate, and easy to
+remove when upstream typings improve. Prefer maintainable precision over clever
+type tricks in this layer, because declarations often outlive their original
+authors.

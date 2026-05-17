@@ -1,0 +1,78 @@
+---
+title: Advanced Type Patterns
+description: Mapped, conditional, template literal, infer, satisfies, and const assertions.
+---
+
+These patterns unlock expressive, reusable type systems.
+
+## Mapped types
+
+```ts
+type ReadonlyMapped<T> = {
+  readonly [K in keyof T]: T[K];
+};
+```
+
+## Template literal types
+
+```ts
+type ApiPath = `/api/${string}`;
+
+const usersPath: ApiPath = '/api/users';
+```
+
+## Conditional types
+
+```ts
+type Session = { sessionId: string };
+type User = { id: string };
+
+type SessionFor<T> = T extends User ? Session : null;
+```
+
+## infer keyword
+
+```ts
+type ElementType<T> = T extends Array<infer U> ? U : never;
+
+type UserList = Array<{ id: string }>;
+type UserItem = ElementType<UserList>;
+```
+
+## satisfies operator
+
+```ts
+type RouteMap = Record<string, `/api/${string}`>;
+
+const routes = {
+  // Compile-time validation while keeping literal inference
+  users: '/api/users',
+  sessions: '/api/sessions',
+} satisfies RouteMap;
+```
+
+`satisfies` validates compatibility without widening your literals unnecessarily.
+
+## as const assertions
+
+```ts
+const PROVIDERS = ['google', 'github', 'email'] as const;
+type Provider = (typeof PROVIDERS)[number];
+```
+
+## Practical guide
+
+1. Start with mapped + utility types before introducing conditional/infer-heavy
+  patterns.
+2. Use `satisfies` when validating configuration objects.
+3. Use template literal types for route and event naming conventions.
+4. Reserve `infer` for reusable helper types shared across modules.
+
+## Common mistakes
+
+- Over-engineering type logic for one-off cases.
+- Writing deeply nested conditional types without comments.
+- Forgetting to preserve literal inference in config objects.
+
+See [Global TypeScript Glossary](./00-glossary) while learning advanced
+terminology.

@@ -1,0 +1,73 @@
+---
+title: Async Testing Types
+description: Promise typing, resolves/rejects, and async mock typing patterns.
+---
+
+Most modern auth and API tests are asynchronous. Keep return types explicit.
+
+## `Promise<T>` in tests
+
+```ts
+async function getUser(): Promise<{ id: string }> {
+  return { id: 'u_1' };
+}
+```
+
+## async/await with expect
+
+```ts
+it('returns a user', async () => {
+  const user = await getUser();
+  expect(user.id).toBe('u_1');
+});
+```
+
+## .resolves and .rejects typing
+
+```ts
+await expect(getUser()).resolves.toEqual({ id: 'u_1' });
+
+await expect(Promise.reject(new Error('boom'))).rejects.toThrow('boom');
+```
+
+## Mocking async functions with types
+
+```ts
+type LoadUser = () => Promise<{ id: string }>;
+const loadUserMock: jest.MockedFunction<LoadUser> = jest.fn();
+loadUserMock.mockResolvedValue({ id: 'u_mock' });
+```
+
+Typed async mocks prevent returning non-promise values accidentally.
+
+## Extended guide
+
+Async test reliability depends on clear control of timing and promise states.
+Use `await` consistently and avoid mixing callback-style completion with promise
+assertions in the same test. Prefer `.resolves` and `.rejects` when asserting
+single outcomes, and use explicit `try/catch` when validating multiple error
+properties.
+
+Typed async mocks prevent accidental sync returns and force correct return
+shapes, which is critical for auth, API, and queue workflows. When testing
+retry behavior, model each async step with deterministic mock responses so the
+test documents the intended sequence.
+
+## Common pitfalls
+
+- Forgetting to return or await promises in test bodies.
+- Using broad `any` for async mock results.
+- Sharing async mocks with stale call history.
+
+## Implementation checklist
+
+1. Mark async tests with `async` and always await outcomes.
+2. Use typed async mock signatures.
+3. Assert both success and failure paths.
+4. Reset mocks and timers between tests.
+
+## Reference notes
+
+Async tests should read like timelines: setup, action, await, assert. Clear
+sequencing improves maintainability and makes flaky behavior easier to isolate
+when CI environments differ from local runs.

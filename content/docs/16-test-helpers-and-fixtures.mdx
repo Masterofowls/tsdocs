@@ -1,0 +1,86 @@
+---
+title: Test Helpers and Fixtures
+description: Typed factories, fixture patterns, setup/teardown, and matcher typings.
+---
+
+Typed test factories reduce duplicated setup and make intent clearer.
+
+## Typed factory helper
+
+```ts
+type User = {
+  id: string;
+  email: string;
+  role: 'admin' | 'member';
+};
+
+function createMockUser(overrides: Partial<User> = {}): User {
+  return {
+    // Stable defaults keep test snapshots deterministic
+    id: 'u_default',
+    email: 'user@example.com',
+    role: 'member',
+    // Overrides allow scenario-specific setup
+    ...overrides,
+  };
+}
+```
+
+## Fixture typing
+
+```ts
+type AuthFixture = {
+  user: User;
+  token: string;
+};
+
+const fixture: AuthFixture = {
+  user: createMockUser({ role: 'admin' }),
+  token: 'token_123',
+};
+```
+
+## Setup and teardown with types
+
+```ts
+let activeUser: User;
+
+beforeEach(() => {
+  // Fresh user per test avoids state leakage
+  activeUser = createMockUser();
+});
+
+afterEach(() => {
+  // Restore spies and mocks between tests
+  jest.restoreAllMocks();
+});
+```
+
+## Custom matcher type declarations
+
+```ts
+declare global {
+  namespace jest {
+    interface Matchers<R> {
+      toBeValidUser(): R;
+    }
+  }
+}
+
+export {};
+```
+
+## Practical guide
+
+1. Keep a dedicated `factories` file for reusable mock constructors.
+2. Use `Partial<T>` overrides for concise scenario setup.
+3. Reset mocks in `afterEach` by default.
+4. Keep fixture shapes aligned with production type definitions.
+
+## Common mistakes
+
+- Hardcoding one-off fixtures in many test files.
+- Sharing mutable fixture objects across tests.
+- Adding custom matchers without declaration merging.
+
+See [Practical Guides](./21-practical-guides) for a full testing workflow.

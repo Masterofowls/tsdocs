@@ -1,17 +1,96 @@
 ---
-title: Components
-description: Components
+title: TypeScript Playground Snippets
+description: Extra snippets for quick experimentation and learning.
 ---
 
-## Code Block
+Use these copy-paste snippets in the TypeScript playground to validate type
+behavior quickly.
 
-```js
-console.log('Hello World');
+## Discriminated union exhaustive check
+
+```ts
+type State =
+  | { kind: 'idle' }
+  | { kind: 'loading' }
+  | { kind: 'done'; value: string };
+
+function toText(state: State): string {
+  switch (state.kind) {
+    case 'idle':
+      return 'Idle';
+    case 'loading':
+      return 'Loading';
+    case 'done':
+      return state.value;
+    default: {
+      const _never: never = state;
+      return _never;
+    }
+  }
+}
 ```
 
-## Cards
+## Generic helper
 
-<Cards>
-  <Card title="Learn more about Next.js" href="https://nextjs.org/docs" />
-  <Card title="Learn more about Fumadocs" href="https://fumadocs.dev" />
-</Cards>
+```ts
+function first<T>(items: T[]): T | undefined {
+  return items[0];
+}
+
+const name = first(['ada', 'grace']);
+const count = first([1, 2, 3]);
+```
+
+## Type guard
+
+```ts
+type User = { id: string; email: string };
+
+function isUser(value: unknown): value is User {
+  return typeof value === 'object' && value !== null && 'id' in value && 'email' in value;
+}
+```
+
+## Guided practice ideas
+
+Use this page as a sandbox for quick experiments before copying patterns into
+production code. Try changing union members, generic constraints, and type
+guards to see how compiler errors change in real time. This is one of the
+fastest ways to build intuition about TypeScript behavior.
+
+Suggested exercises:
+
+1. Add a new union variant and update the exhaustive switch.
+2. Extend the generic helper to support readonly arrays.
+3. Tighten the type guard to validate exact property types.
+4. Convert object literals to `satisfies` checks and compare inference.
+
+## Debugging checklist for playground code
+
+- If a type is too broad, check where inference widened a literal.
+- If a property is missing, verify narrowing before access.
+- If generics fail, add explicit constraints and inspect return types.
+- If runtime behavior differs from types, add validation at the boundary.
+
+## Next steps
+
+After validating a pattern here, move the final code into the relevant topic
+chapter and add a short explanation for your team. Reusable patterns should be
+documented with both an example and one common failure mode to reduce onboarding
+friction.
+
+## Mini challenge set
+
+Try implementing these small drills:
+
+1. Create a discriminated union for request states and enforce exhaustive
+  handling with a `never` helper.
+2. Build a generic `mapById<T extends { id: string }>` utility and return a
+  strongly typed `Record<string, T>`.
+3. Write a custom type guard for a nested API response and compare behavior with
+  direct type assertion.
+4. Add a typed Jest mock for an async function and assert `.resolves` and
+  `.rejects` branches.
+
+These exercises help you combine type modeling, narrowing, generics, and test
+typing in one place before shipping code changes.

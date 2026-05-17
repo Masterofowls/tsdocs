@@ -1,0 +1,72 @@
+---
+title: Spy Typing
+description: Typing jest.spyOn results, return types, and module-level spies.
+---
+
+Spies preserve original behavior unless mocked, which is useful for partial control.
+
+## Basic spyOn
+
+```ts
+const auth = {
+  validateToken(token: string): boolean {
+    return token.length > 10;
+  },
+};
+
+const validateSpy = jest.spyOn(auth, 'validateToken');
+validateSpy.mockReturnValue(true);
+```
+
+## Typed spy instance
+
+```ts
+type ValidateReturn = ReturnType<typeof auth.validateToken>;
+type ValidateArgs = Parameters<typeof auth.validateToken>;
+
+const typedSpy: jest.SpyInstance<ValidateReturn, ValidateArgs> = jest.spyOn(
+  auth,
+  'validateToken',
+);
+```
+
+## Spying on module functions
+
+```ts
+import * as authModule from './auth';
+
+const createSessionSpy = jest.spyOn(authModule, 'createSession');
+createSessionSpy.mockResolvedValue({ sessionId: 's_1' });
+```
+
+Remember to reset and restore spies in teardown to avoid test leakage.
+
+## Extended guide
+
+Spies are best when you want to observe behavior without fully replacing the
+module or object under test. They allow selective interception while preserving
+most real logic, which is especially helpful for integration-style unit tests.
+
+Typed `SpyInstance` declarations are useful in shared helpers where explicit
+argument and return contracts improve readability. For module-level spies,
+import the module namespace (`import * as`) to ensure `spyOn` can attach to the
+exported function correctly.
+
+## Common pitfalls
+
+- Spying on a destructured function instead of the module namespace.
+- Forgetting to restore spies and leaking state across tests.
+- Over-spying internal methods, making tests brittle to refactors.
+
+## Implementation checklist
+
+1. Spy only on observable boundaries.
+2. Type spy args/returns when writing reusable test utilities.
+3. Restore all spies in `afterEach`.
+4. Assert both call metadata and final behavior.
+
+## Reference notes
+
+Use spies when you need confidence in collaboration points, such as telemetry,
+adapter calls, or side effects. Keep those assertions focused and avoid turning
+tests into implementation snapshots.

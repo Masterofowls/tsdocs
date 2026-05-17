@@ -1,0 +1,88 @@
+---
+title: Enums
+description: String, numeric, const enums, and union alternatives.
+---
+
+Enums create named sets of constants. They are useful, but string literal unions are often simpler.
+
+## String enums
+
+```ts
+enum AuthProvider {
+  Google = 'google',
+  GitHub = 'github',
+  Email = 'email',
+}
+
+function isOAuth(provider: AuthProvider): boolean {
+  return provider !== AuthProvider.Email;
+}
+```
+
+## Numeric enums
+
+```ts
+enum StatusCode {
+  Ok = 200,
+  Unauthorized = 401,
+  NotFound = 404,
+}
+```
+
+## Const enums
+
+```ts
+const enum LogLevel {
+  Debug,
+  Info,
+  Error,
+}
+
+const level: LogLevel = LogLevel.Info;
+```
+
+`const enum` can inline values at compile time, but can complicate some build pipelines.
+
+## Enum alternative: union literals
+
+```ts
+type Provider = 'google' | 'github' | 'email';
+```
+
+Literal unions are tree-shake friendly and integrate naturally with mapped types.
+
+## Extended guide
+
+Enums and literal unions solve similar problems, but they have different runtime
+and tooling characteristics. Enums emit JavaScript objects by default, which can
+be useful when you need a stable runtime mapping. Literal unions are type-only,
+which means no extra runtime code and often better bundle characteristics.
+
+A practical strategy is to prefer literal unions for most app-level domain
+states and reserve enums for interoperability boundaries where explicit runtime
+objects are helpful, such as protocol constants or backward-compatible public
+SDKs.
+
+`const enum` can produce efficient output by inlining values, but some build
+chains and transpilers do not preserve it consistently. If your project mixes
+tools, verify output behavior before relying on `const enum` heavily.
+
+## Common pitfalls
+
+- Mixing enum values and raw strings in comparisons.
+- Introducing `const enum` without validating your toolchain behavior.
+- Choosing numeric enums where string readability is needed in logs.
+
+## Implementation checklist
+
+1. Decide whether runtime representation is required.
+2. Prefer string values for human-readable diagnostics.
+3. Keep enum/literal naming consistent across modules.
+4. Add tests for parsing and serialization boundaries.
+
+## Reference notes
+
+If your domain values appear in logs, analytics, or persisted records, prefer
+stable human-readable strings. This improves debugging and migration safety over
+time. Keep enum or union values canonical across frontend and backend to avoid
+subtle mapping bugs.

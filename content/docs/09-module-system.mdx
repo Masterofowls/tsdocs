@@ -1,0 +1,100 @@
+---
+title: TypeScript Module System
+description: Imports, exports, type-only imports, barrel files, and dynamic imports.
+---
+
+Modern TypeScript primarily uses ESM syntax.
+
+## ES module imports and exports
+
+```ts
+// auth.ts
+export function signIn() {
+  return 'ok';
+}
+
+// app.ts
+import { signIn } from './auth';
+```
+
+## Type-only imports
+
+```ts
+import type { User } from './types';
+
+export function getDisplayName(user: User): string {
+  return user.id;
+}
+```
+
+Type-only imports avoid emitting runtime import statements for pure types.
+
+## Default vs named exports
+
+```ts
+// default export
+export default function createClient() {
+  return {};
+}
+
+// named export
+export const version = '1.0.0';
+```
+
+Use named exports by default in larger codebases for easier refactors.
+
+## Barrel exports
+
+```ts
+// auth/index.ts
+export * from './types';
+export * from './client';
+```
+
+Barrels can improve import ergonomics, but avoid massive catch-all barrels that hide boundaries.
+
+## Dynamic imports with types
+
+```ts
+type AuthModule = typeof import('./auth');
+
+async function loadAuth(): Promise<AuthModule> {
+  return await import('./auth');
+}
+```
+
+## Extended guide
+
+Module structure affects both developer experience and runtime behavior.
+Consistent use of named exports improves refactoring safety and editor tooling,
+especially in medium-to-large repositories. Default exports can still be useful
+for framework-convention entry points, but overusing them often makes import
+renames harder to track.
+
+Use `import type` whenever a symbol is only needed for type checking. This
+avoids accidental runtime dependencies and keeps transpiled output leaner.
+Dynamic imports are useful for lazy-loading expensive modules, optional
+integrations, or environment-specific implementations.
+
+Barrel files are helpful at package boundaries, but avoid giant "everything"
+barrels that flatten architecture and encourage cross-layer imports.
+
+## Common pitfalls
+
+- Mixing default and named conventions unpredictably.
+- Creating circular dependencies through broad barrel exports.
+- Importing types as runtime values by mistake.
+
+## Implementation checklist
+
+1. Standardize export style per package.
+2. Use `import type` for purely compile-time dependencies.
+3. Keep barrels scoped to clear boundaries.
+4. Add lint rules to enforce consistent import ordering and style.
+
+## Reference notes
+
+A predictable module layout is a team multiplier. Keep imports directional,
+avoid accidental cross-layer dependencies, and treat public module surfaces as
+stable contracts. This discipline pays off during scale and long-term
+maintenance.

@@ -1,0 +1,87 @@
+---
+title: Mock Types in Jest
+description: jest.Mock, Mocked, MockedFunction, MockedClass, and typed implementations.
+---
+
+Typed mocks reduce brittle test code and catch wrong assumptions early.
+
+## `jest.Mock<T>`
+
+```ts
+type GetUser = (id: string) => Promise<{ id: string }>;
+
+const getUserMock: jest.MockedFunction<GetUser> = jest.fn();
+getUserMock.mockResolvedValue({ id: 'u_1' });
+```
+
+## `jest.Mocked<T>`
+
+```ts
+interface AuthClient {
+  signIn(provider: string): Promise<void>;
+  signOut(): Promise<void>;
+}
+
+const client: jest.Mocked<AuthClient> = {
+  signIn: jest.fn(),
+  signOut: jest.fn(),
+};
+```
+
+## `jest.MockedFunction<T>`
+
+```ts
+const parseToken = (token: string): string => token;
+const parseTokenMock: jest.MockedFunction<typeof parseToken> = jest.fn();
+parseTokenMock.mockImplementation((token: string) => `parsed:${token}`);
+```
+
+## `jest.MockedClass<T>`
+
+```ts
+class SessionStore {
+  get(id: string): string {
+    return id;
+  }
+}
+
+const SessionStoreMock = SessionStore as jest.MockedClass<typeof SessionStore>;
+```
+
+## Typed mockImplementation
+
+```ts
+const findUser = jest.fn<(id: string) => { id: string } | null>();
+findUser.mockImplementation((id: string) => ({ id }));
+```
+
+## Extended guide
+
+Typed mocks are essential when your tests need to mirror production signatures.
+They protect against accidental argument/return mismatches and improve IDE
+autocomplete for call assertions. `jest.MockedFunction` is ideal for individual
+functions, while `jest.Mocked<T>` is useful for interface-based service doubles.
+
+When mocking classes, prefer typed constructor and instance access patterns so
+your test code stays aligned with the original class contract. For complex
+dependencies, combine typed mocks with fixture builders to keep test intent
+readable.
+
+## Common pitfalls
+
+- Using untyped `jest.fn()` and relying on implicit `any` behavior.
+- Returning sync values from async mock signatures.
+- Mutating shared mocked objects across test files.
+
+## Implementation checklist
+
+1. Choose mock helper based on target shape (`Function`, `Class`, `Object`).
+2. Keep mock return values aligned with real return types.
+3. Reset or restore mocks between tests.
+4. Pair typed mocks with typed fixtures for stable tests.
+
+## Reference notes
+
+Typed mocks should reflect behavior, not implementation details. Keep assertions
+focused on contract-level outcomes so tests stay resilient when internals change
+but public behavior remains correct.

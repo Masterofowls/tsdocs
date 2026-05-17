@@ -1,0 +1,85 @@
+---
+title: Mocking Modules with Type Safety
+description: jest.mock patterns, mock factories, partial mocks, and env mocking.
+---
+
+Module mocking is easiest when you keep explicit typings for mocked exports.
+
+## Basic module mock
+
+```ts
+jest.mock('./auth');
+
+import { createSession } from './auth';
+
+const createSessionMock = createSession as jest.MockedFunction<typeof createSession>;
+createSessionMock.mockResolvedValue({ sessionId: 's_mock' });
+```
+
+## Mock factory
+
+```ts
+jest.mock('./auth', () => ({
+  createSession: jest.fn(async () => ({ sessionId: 's_factory' })),
+  revokeSession: jest.fn(async () => undefined),
+}));
+```
+
+## Partial mocking
+
+```ts
+jest.mock('./auth', () => {
+  const actual = jest.requireActual('./auth') as typeof import('./auth');
+  return {
+    ...actual,
+    createSession: jest.fn(async () => ({ sessionId: 's_partial' })),
+  };
+});
+```
+
+## Mocking environment variables
+
+```ts
+const originalEnv = process.env;
+
+beforeEach(() => {
+  process.env = { ...originalEnv, AUTH_SECRET: 'test-secret' };
+});
+
+afterEach(() => {
+  process.env = originalEnv;
+});
+```
+
+## Extended guide
+
+Module mocking is most maintainable when you mock at clear boundaries such as
+external API clients, auth adapters, or storage layers. Start with full mocks
+for strict isolation, then move to partial mocks when you want to preserve real
+behavior for low-risk utility functions.
+
+Factory mocks are powerful for controlling default behavior across many tests.
+Pair them with explicit type assertions so changes to the real module contract
+are surfaced by TypeScript rather than failing at runtime.
+
+Environment variable mocking should be reset carefully after each test to avoid
+cross-test pollution. Prefer cloning `process.env` and restoring it in teardown.
+
+## Common pitfalls
+
+- Mixing real and mocked imports in the same file unexpectedly.
+- Mocking too deep into implementation details.
+- Forgetting to reset module state between tests.
+
+## Implementation checklist
+
+1. Mock boundary modules, not internal helpers by default.
+2. Use typed mock factories for contract safety.
+3. Restore env and module state in teardown.
+4. Keep partial mocks minimal and documented.
+
+## Reference notes
+
+Module mocks are architecture tests in disguise. If mocking a dependency feels
+hard, that often signals a boundary that needs simplification. Prefer explicit
+interfaces and thin adapters to make mocking straightforward and robust.
